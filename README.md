@@ -1,28 +1,17 @@
-# Mintlify Starter Kit
+# Effect Documentation
 
-Use the starter kit to get your docs deployed and ready to customize.
+Documentation for Effect, the missing standard library for TypeScript.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+This documentation covers:
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+- Core Effect concepts and patterns
+- Module API references
+- Unstable modules (HTTP, CLI, AI, Cluster, etc.)
+- Platform packages (Node.js, Browser, Bun)
+- SQL integrations
+- Migration guides from v3 to v4
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
-
-## AI-assisted writing
-
-Set up your AI coding tool to work with Mintlify:
-
-```bash
-npx skills add https://mintlify.com/docs
-```
-
-This command installs Mintlify's documentation skill for your configured AI tools like Claude Code, Cursor, Windsurf, and others. The skill includes component reference, writing standards, and workflow guidance.
-
-See the [AI tools guides](/ai-tools) for tool-specific setup.
+**[Get started with Effect](/introduction)**
 
 ## Development
 

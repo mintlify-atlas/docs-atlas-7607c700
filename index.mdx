@@ -1,97 +1,147 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: Introduction to Effect
+description: The missing standard library for TypeScript, for writing production-grade software
 ---
 
-## Setting up
+# Introduction to Effect
 
-Get your documentation site up and running in minutes.
+Effect is a powerful TypeScript library designed to help you build production-grade software with confidence. It provides a comprehensive toolkit for error handling, concurrency, service architecture, schema validation, and observability.
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+<Note>
+  Effect v4.0.0-beta is currently in beta. The API is stable, but minor changes may occur before the final release.
+</Note>
 
-## Make it yours
+## What is Effect?
 
-Design a docs site that looks great and empowers your users.
+Effect is the missing standard library for TypeScript. It brings together patterns and tools that production applications need, but are typically scattered across many libraries or implemented from scratch in every project.
 
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+At its core, Effect provides:
+
+- A type-safe effect system for managing side effects
+- Comprehensive error handling with typed errors
+- Built-in dependency injection through services and layers
+- First-class support for concurrency and resource management
+- Structured logging, distributed tracing, and metrics
+- Schema validation and serialization
+- HTTP client and server capabilities
+- CLI, process management, and much more
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Type-safe error handling" icon="shield-check">
+    Define and handle errors as typed values in your function signatures, eliminating unexpected runtime errors.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  
+  <Card title="Service architecture" icon="cubes">
+    Build modular applications with dependency injection using services and layers for better testability.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  
+  <Card title="Schema validation" icon="check-circle">
+    Runtime validation and serialization with compile-time type inference using the Schema module.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  
+  <Card title="Concurrency control" icon="bolt">
+    Manage concurrent operations with fibers, interruption handling, and resource safety built-in.
   </Card>
-</Columns>
+  
+  <Card title="Observability" icon="chart-line">
+    Structured logging, distributed tracing, and metrics collection out of the box.
+  </Card>
+  
+  <Card title="Resource management" icon="lock">
+    Automatic cleanup of resources using scopes and finalizers, preventing resource leaks.
+  </Card>
+  
+  <Card title="Streaming data" icon="water">
+    Process infinite or large datasets efficiently with the Stream module.
+  </Card>
+  
+  <Card title="HTTP APIs" icon="globe">
+    Build type-safe HTTP clients and servers with schema validation and OpenAPI documentation.
+  </Card>
+  
+  <Card title="Testing utilities" icon="flask">
+    Test Effect programs with built-in test helpers and service mocking capabilities.
+  </Card>
+  
+  <Card title="Batching & caching" icon="layer-group">
+    Automatically batch and cache external requests to improve performance.
+  </Card>
+  
+  <Card title="CLI applications" icon="terminal">
+    Build command-line tools with typed arguments, flags, and subcommands.
+  </Card>
+  
+  <Card title="AI integrations" icon="brain">
+    Provider-agnostic interface for language models with schema validation for structured outputs.
+  </Card>
+</CardGroup>
 
-## Create beautiful pages
+## Why Effect?
 
-Everything you need to create world-class documentation.
+Building reliable software requires handling many concerns:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+**Error handling**: Traditional try-catch blocks don't communicate what errors a function might throw. Effect makes errors visible in type signatures.
 
-## Need inspiration?
+**Dependency management**: Global singletons and prop drilling make code hard to test. Effect's service layer provides clean dependency injection.
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+**Resource safety**: Forgetting to close files, connections, or cancel timers leads to resource leaks. Effect's scope system handles cleanup automatically.
+
+**Observability**: Adding logging and tracing after the fact is painful. Effect has structured logging and tracing built into the core.
+
+**Concurrency**: Managing async operations, cancellation, and timeouts is error-prone. Effect provides fibers for structured concurrency.
+
+Effect brings all these capabilities together in a cohesive library, so you can focus on your business logic instead of reinventing infrastructure.
+
+## Quick example
+
+Here's a taste of what Effect code looks like:
+
+```typescript
+import { Effect, Schema } from "effect"
+
+// Define a custom error
+class UserLookupError extends Schema.TaggedErrorClass<UserLookupError>()("UserLookupError", {
+  userId: Schema.Number,
+  cause: Schema.Defect
+}) {}
+
+// Create an effect that might fail
+const fetchUser = Effect.fn("fetchUser")((userId: number) =>
+  Effect.tryPromise({
+    async try() {
+      const response = await fetch(`/api/users/${userId}`)
+      if (!response.ok) throw new Error(`Status ${response.status}`)
+      return response.json()
+    },
+    catch: (cause) => new UserLookupError({ userId, cause })
+  })
+)
+
+// Handle errors and provide fallback
+const userOrGuest = fetchUser(123).pipe(
+  Effect.catchTag("UserLookupError", (error) => 
+    Effect.succeed({ id: error.userId, name: "Guest" })
+  )
+)
+```
+
+This example demonstrates:
+
+- Type-safe error handling with custom error classes
+- Wrapping async operations with `Effect.tryPromise`
+- Error recovery with `Effect.catchTag`
+- All errors are visible in the type signature
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Effect and set up your project
+  </Card>
+  
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Build your first Effect program
+  </Card>
+</CardGroup>

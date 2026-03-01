@@ -5,3 +5,7 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Agent configuration files
+AGENTS.md
+.atlas-analysis.json
